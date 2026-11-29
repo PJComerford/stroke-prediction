@@ -1,0 +1,6 @@
+run_id,run_name,model,cv_development_average_precision,development_average_precision,development_roc_auc,precision_at_0.50,recall_at_0.50,f1_at_0.50,tuning_time_seconds,best_alpha,best_learning_rate_init,best_hidden_layer_sizes,best_class_weight,best_kernel,best_C,best_n_estimators,best_max_depth,best_min_samples_split,best_learning_rate
+280ed985426a444f85054d290b37da24,SVM,SVM,0.20265458366979594,0.24668873198123892,0.8399481673454277,0.0,0.0,0.0,695.0860209465027,,,,balanced,linear,0.1,,,,
+53620ddee6de40329659c8d935829cfc,Logistic Regression,Logistic Regression,0.22241435372363197,0.23151103457313305,0.827952610144391,0.0,0.0,0.0,0.9121520519256592,,,,None,,100,,,,
+d4d23872b45149b0beb769345fee9945,Random Forest,Random Forest,0.20323298617164184,0.22527289162137554,0.8250647908182155,0.0,0.0,0.0,18.778727054595947,,,,None,,,300,5,2,
+07bdf972d32e4e8a908363eb63e1cf22,Gradient Boosting,Gradient Boosting,0.19450762909835828,0.19392200602869292,0.8318215475749722,0.0,0.0,0.0,14.907216787338257,,,,,,,200,3,2,0.01
+98c84423a6764efeb1f82d9e6ae02133,Neural Network,Neural Network,0.17631694606209272,0.17269342001028803,0.8172528693076638,0.0,0.0,0.0,5.014357089996338,0.01,0.01,"(100, 50)",,,,,,,
