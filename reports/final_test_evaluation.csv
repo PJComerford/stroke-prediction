@@ -1,0 +1,2 @@
+model,threshold,training_time_seconds,roc_auc,average_precision,precision,recall,f1_score,true_negatives,false_positives,false_negatives,true_positives
+Logistic Regression,0.15,0.06842517852783203,0.8589411329137356,0.18193636961781307,0.21621621621621623,0.43243243243243246,0.2882882882882883,672,58,21,16
