@@ -22,3 +22,10 @@ models/*
 
 # Mac files
 .DS_Store
+
+# MLflow tracking files
+mlruns/
+mlartifacts/
+mlflow.db
+mlflow.db-shm
+mlflow.db-wal
