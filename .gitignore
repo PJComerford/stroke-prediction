@@ -1,4 +1,3 @@
-
 # Python environment
 .venv/
 __pycache__/
@@ -22,16 +21,10 @@ models/*
 
 # Mac files
 .DS_Store
-# MLflow experiment tracking
-mlruns/
-mlartifacts/
 
-# Local experiment outputs
-models/*
 # MLflow experiment tracking
 mlruns/
 mlartifacts/
-# Local MLflow database
 mlflow.db
 mlflow.db-shm
 mlflow.db-wal
