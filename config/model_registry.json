@@ -1,0 +1,13 @@
+{
+  "active_model_version": "logistic_regression_v1",
+  "models": {
+    "logistic_regression_v1": {
+      "path": "models/logistic_regression_v1.joblib",
+      "status": "active"
+    },
+    "logistic_regression_v2": {
+      "path": "models/logistic_regression_v2.joblib",
+      "status": "evaluated_not_promoted"
+    }
+  }
+}

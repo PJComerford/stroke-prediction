@@ -387,3 +387,146 @@ Five model families were compared, hyperparameters were optimised using cross-va
 Logistic Regression was selected based on its combination of performance, efficiency and simplicity. The final evaluation achieved a ROC-AUC of 0.8589 and Average Precision of 0.1819 on the held-out test dataset.
 
 The work demonstrates the importance of model selection, appropriate evaluation metrics, threshold analysis, experiment tracking and reproducibility when developing machine-learning systems for imbalanced datasets.
+---
+
+# Milestone 4 – Scalable Inference and Continuous Training
+
+## 19. Inference API
+
+A REST inference service was developed using FastAPI to make the trained stroke prediction model accessible through HTTP requests.
+
+The API is implemented in `api/main.py` and loads the saved scikit-learn pipeline using Joblib.
+
+Two endpoints are provided:
+
+| Endpoint | Method | Purpose |
+|---|---|---|
+| `/health` | GET | Checks API availability and reports the active model version. |
+| `/predict` | POST | Accepts patient information and returns a predicted stroke probability and classification. |
+
+The prediction endpoint accepts demographic and health-related features, including age, gender, hypertension, heart disease, glucose level, BMI and smoking status.
+
+The API applies the selected classification threshold of 0.15 and returns the predicted probability, risk percentage, classification and model version.
+
+Input validation is implemented using Pydantic. The service also includes a disclaimer explaining that predictions are for educational purposes and are not medical diagnoses.
+
+## 20. Model Versioning and Registry
+
+A model registry was introduced in `config/model_registry.json`.
+
+The registry identifies the active model version and stores the corresponding model file path and status.
+
+Two model versions are recorded:
+
+- `logistic_regression_v1`: Original selected model.
+- `logistic_regression_v2`: Retrained model evaluated but not promoted.
+
+The API reads the registry when it starts and loads the model identified as active. This separates model selection from the API implementation and makes it easier to change or roll back the deployed model version.
+
+Version 1 remains active because the retrained model did not demonstrate improved performance.
+
+## 21. Load Testing and Inference Performance
+
+Locust was used to perform practical load testing against the FastAPI inference service.
+
+The load test simulated concurrent users sending POST requests to the `/predict` endpoint.
+
+A test with 50 concurrent users was successfully demonstrated.
+
+The recorded performance results included:
+
+| Metric | Result |
+|---|---:|
+| Concurrent users | 50 |
+| Requests recorded | 4,526 |
+| Failed requests | 0 |
+| Average response time | 7.57 ms |
+| Median response time | 5 ms |
+| 95th percentile response time | 14 ms |
+| 99th percentile response time | 48 ms |
+| Observed throughput | Approximately 25 requests/second |
+
+The service handled the tested workload without recorded request failures. The response-time percentiles indicate that most requests were processed quickly under the tested conditions.
+
+These results were obtained on a local Apple Silicon MacBook Air. They should not be interpreted as production infrastructure capacity or as evidence of performance under substantially larger workloads.
+
+Locust can be started from the project root using:
+
+```bash
+locust -f tests/locustfile.py --host http://127.0.0.1:8000
+```
+
+The Locust dashboard is available at `http://localhost:8089`.
+
+The API must be running separately:
+
+```bash
+uvicorn api.main:app --reload
+```
+
+## 22. Continuous Training and Model Retraining
+
+A retraining workflow was implemented in `experiments/retrain_model.py`.
+
+The original model was trained using 3,575 training records. The retraining experiment extended the training dataset by combining the original training and development datasets.
+
+This produced an expanded dataset containing:
+
+| Dataset | Records |
+|---|---:|
+| Original training dataset | 3,575 |
+| Development records added | 767 |
+| Expanded training dataset | 4,342 |
+
+The retrained model was saved as `models/logistic_regression_v2.joblib`.
+
+The original model and retrained model were then evaluated using `experiments/compare_model_versions.py`.
+
+Both models were evaluated on the same unchanged test dataset of 767 records, using the same classification threshold of 0.15.
+
+## 23. Comparison of Model Versions
+
+The following table summarises the comparison between the original and retrained models.
+
+| Metric | Version 1 | Version 2 |
+|---|---:|---:|
+| ROC-AUC | 0.8589 | 0.8582 |
+| Average Precision | 0.1819 | 0.1780 |
+| Precision | 0.2162 | 0.1918 |
+| Recall | 0.4324 | 0.3784 |
+| F1-score | 0.2883 | 0.2545 |
+| True positives | 16 | 14 |
+| False positives | 58 | 59 |
+| True negatives | 672 | 671 |
+| False negatives | 21 | 23 |
+
+Version 2 did not improve performance across the reported evaluation metrics. It achieved lower ROC-AUC, Average Precision, precision, recall and F1-score than version 1.
+
+Consequently, version 2 was not promoted. Version 1 remains the active model in the registry.
+
+This demonstrates that retraining does not automatically guarantee improved performance and that model promotion should depend on evaluation results rather than simply the availability of a newer model.
+
+The retraining experiment is a retrospective simulation using the existing development dataset as additional training data. It does not represent newly collected patient data. The original test dataset remained unchanged and was not used for training or model selection.
+
+## 24. Model Lifecycle Management
+
+The project demonstrates a basic model lifecycle:
+
+1. Train and save the original model.
+2. Serve the model through the FastAPI inference service.
+3. Extend the training data and retrain the model.
+4. Save the retrained model as a separate version.
+5. Evaluate both versions on the same held-out test dataset.
+6. Retain the better-performing model as the active version.
+
+The registry provides a central location for selecting the active model. Keeping previous model artefacts available also supports rollback if a future version is found to perform poorly.
+
+## 25. Milestone 4 Conclusion
+
+Milestone 4 extended the project from offline model development to an operational inference workflow.
+
+FastAPI provided an HTTP interface for predictions, while Locust was used to measure performance under concurrent requests. A model registry was introduced to support version selection, and a retraining experiment demonstrated how additional training records can be incorporated into a new model version.
+
+The retrained model did not outperform the original model, so it was not promoted. This was an important engineering decision because it demonstrated the need for objective evaluation before deployment.
+
+The work remains an educational prototype. Further development would be required to support production deployment, including authentication, monitoring, automated drift detection, deployment infrastructure and retraining using genuinely new data.
