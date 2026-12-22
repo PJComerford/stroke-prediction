@@ -140,11 +140,11 @@ These results demonstrate the trade-offs involved in modelling an imbalanced cla
 The test dataset has not been used for model selection or cross-validation, it has been reserved for the final evaluation.
 
 8. Limitations and next steps
-The datasaet has several limitations:
+The dataset has several limitations:
     - The positive stroke class is quite small
     - Missing BMI values must be imputed
     - Recorded associations do not necessarily mean relationships are causal.
-Future work will include further model development, threshold evaluation and final evaluation on the test dataset.
+Future work could include external validation using additional patient data, further investigation of classification thresholds, and evaluation of the model's performance across different populations.
 
 9. Reproducibility
 Fixed random seeds and saved data splits were used to support reproducibility
@@ -359,6 +359,28 @@ The analysis highlights the importance of investigating individual prediction er
 
 The selected threshold remains exploratory and would require further validation before any practical application.
 
+### Additional High-Recall Threshold Experiment
+
+Following feedback that false negatives may be particularly important in a medical prediction context, further threshold analysis was conducted.
+
+A threshold of 0.05 was selected using the development dataset, where recall increased to 81.1%, compared with 43.2% at the original threshold of 0.15.
+
+The selected threshold was subsequently evaluated on the unchanged test dataset. The results were:
+
+| Metric | Threshold 0.15 | Threshold 0.05 |
+|---|---:|---:|
+| Precision | 0.2162 | 0.1392 |
+| Recall | 0.4324 | 0.8919 |
+| F1-score | 0.2883 | 0.2409 |
+| True positives | 16 | 33 |
+| False positives | 58 | 204 |
+| True negatives | 672 | 526 |
+| False negatives | 21 | 4 |
+
+The lower threshold identified 33 of the 37 actual stroke cases, reducing false negatives from 21 to four. However, false positives increased from 58 to 204, while precision and F1-score decreased.
+
+This demonstrates the trade-off between sensitivity and precision when selecting a classification threshold. The 0.05 threshold was adopted by the inference API as an experimental high-recall operating point. It is not a clinically validated threshold, and the model is intended for educational purposes only.
+
 ## 17. Model Card and Limitations
 
 A model card has been created at:
@@ -406,7 +428,7 @@ Two endpoints are provided:
 
 The prediction endpoint accepts demographic and health-related features, including age, gender, hypertension, heart disease, glucose level, BMI and smoking status.
 
-The API applies the selected classification threshold of 0.15 and returns the predicted probability, risk percentage, classification and model version.
+The API applies a classification threshold of 0.05, selected through additional analysis of the development dataset to prioritise recall. It returns the predicted probability, risk percentage, classification and model version. The threshold is configurable in the API implementation and is separate from the original model-version comparison, which used 0.15 for both models.
 
 Input validation is implemented using Pydantic. The service also includes a disclaimer explaining that predictions are for educational purposes and are not medical diagnoses.
 

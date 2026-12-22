@@ -100,7 +100,7 @@ training_time = time.time() - start_time
 test_probabilities = model.predict_proba(X_test)[:, 1]
 
 # Use the threshold explored during development analysis
-threshold = 0.15
+threshold = 0.05
 
 test_predictions = (
     test_probabilities >= threshold

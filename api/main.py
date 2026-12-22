@@ -12,7 +12,7 @@ from pydantic import BaseModel, Field
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 REGISTRY_PATH = PROJECT_ROOT / "config" / "model_registry.json"
 
-THRESHOLD = 0.15
+THRESHOLD = 0.05
 
 # Read the model registry
 if not REGISTRY_PATH.exists():

@@ -9,7 +9,7 @@
 
 Both models were evaluated on the same unchanged test dataset containing 767 records.
 
-The classification threshold was kept at 0.15 for both models.
+The classification threshold was kept at 0.15 for both models to ensure a consistent comparison. This model-version experiment was separate from the subsequent threshold analysis, which selected 0.05 for the inference API. Model v1 remains active; only its API classification threshold has changed.
 
 ## Results
 
